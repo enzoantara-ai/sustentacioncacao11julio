@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulacro de Sustentación · Cacao 2016–2025</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cacao-900:#1d120b;
+  --cacao-800:#2b1a10;
+  --cacao-700:#3c2617;
+  --cacao-600:#54341f;
+  --parchment:#f3e7d3;
+  --parchment-dim:#cdbba0;
+  --amber:#e8a33c;
+  --amber-deep:#c47f1a;
+  --leaf:#7fae5c;
+  --leaf-deep:#4f7a35;
+  --error:#d96a4f;
+  --radius:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:'Sora',system-ui,sans-serif;
+  background:radial-gradient(1200px 800px at 50% -10%, var(--cacao-700), var(--cacao-900) 70%);
+  color:var(--parchment);
+  min-height:100vh;
+  line-height:1.55;
+}
+.wrap{max-width:680px;margin:0 auto;padding:20px 16px 60px}
+header{text-align:center;padding:26px 0 10px}
+.eyebrow{font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--amber);font-weight:600}
+h1{
+  font-family:'Fraunces',serif;font-weight:900;
+  font-size:clamp(1.7rem,6vw,2.5rem);
+  line-height:1.12;margin:.35rem 0 .4rem;
+}
+h1 em{font-style:italic;color:var(--amber)}
+.sub{color:var(--parchment-dim);font-size:.86rem}
+.defense-clock{
+  display:inline-flex;align-items:center;gap:.5rem;margin-top:14px;
+  background:var(--cacao-800);border:1px solid var(--cacao-600);
+  border-radius:999px;padding:.4rem 1rem;font-size:.78rem;color:var(--parchment-dim);
+}
+.defense-clock .dot{width:8px;height:8px;border-radius:50%;background:var(--leaf);animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== Menú principal ===== */
+.menu{display:grid;gap:14px;margin-top:24px}
+.mode-card{
+  background:var(--cacao-800);border:1px solid var(--cacao-600);
+  border-radius:var(--radius);padding:18px 18px 16px;cursor:pointer;
+  text-align:left;color:var(--parchment);width:100%;
+  transition:transform .15s,border-color .15s;
+  font-family:inherit;
+}
+.mode-card:hover,.mode-card:focus-visible{transform:translateY(-2px);border-color:var(--amber)}
+.mode-card:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.mode-card h2{font-family:'Fraunces',serif;font-weight:700;font-size:1.2rem;color:var(--amber);margin-bottom:.25rem}
+.mode-card p{font-size:.84rem;color:var(--parchment-dim)}
+.mode-card .tag{
+  display:inline-block;margin-top:.6rem;font-size:.68rem;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--leaf);font-weight:600;
+}
+
+/* Mesa del jurado */
+.jury-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.jury-btn{
+  background:var(--cacao-800);border:1px solid var(--cacao-600);border-radius:var(--radius);
+  padding:14px 8px;cursor:pointer;color:var(--parchment);font-family:inherit;
+  transition:border-color .15s,transform .15s;text-align:center;
+}
+.jury-btn:hover,.jury-btn:focus-visible{border-color:var(--amber);transform:translateY(-2px)}
+.jury-btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.jury-btn .avatar{
+  width:44px;height:44px;border-radius:50%;margin:0 auto 8px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Fraunces',serif;font-weight:900;font-size:1.1rem;
+  background:linear-gradient(145deg,var(--amber),var(--amber-deep));color:var(--cacao-900);
+}
+.jury-btn .name{font-size:.76rem;font-weight:600;line-height:1.3}
+.jury-btn .focus{font-size:.66rem;color:var(--parchment-dim);margin-top:2px}
+.section-label{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--parchment-dim);margin:26px 0 10px;font-weight:600}
+
+/* ===== Pantalla de juego ===== */
+.hidden{display:none!important}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin:18px 0 14px;gap:10px}
+.back{
+  background:none;border:1px solid var(--cacao-600);color:var(--parchment-dim);
+  border-radius:999px;padding:.35rem .9rem;font-size:.78rem;cursor:pointer;font-family:inherit;
+}
+.back:hover{border-color:var(--amber);color:var(--amber)}
+.scorebox{display:flex;gap:14px;font-size:.78rem;color:var(--parchment-dim)}
+.scorebox b{color:var(--amber);font-weight:700}
+.streak{color:var(--leaf)}
+.progress-track{height:6px;background:var(--cacao-700);border-radius:99px;overflow:hidden;margin-bottom:18px}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--amber-deep),var(--amber));width:0%;transition:width .3s;border-radius:99px}
+
+.qcard{
+  background:var(--cacao-800);border:1px solid var(--cacao-600);
+  border-radius:var(--radius);padding:22px 20px;
+}
+.q-meta{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--leaf);font-weight:600;margin-bottom:.6rem}
+.q-text{font-family:'Fraunces',serif;font-size:1.15rem;font-weight:700;line-height:1.35;margin-bottom:1.1rem}
+.opts{display:grid;gap:10px}
+.opt{
+  background:var(--cacao-700);border:1px solid var(--cacao-600);
+  border-radius:10px;padding:.8rem 1rem;text-align:left;cursor:pointer;
+  color:var(--parchment);font-size:.9rem;font-family:inherit;line-height:1.4;
+  transition:border-color .12s,background .12s;
+}
+.opt:hover:not(:disabled),.opt:focus-visible{border-color:var(--amber)}
+.opt:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.opt:disabled{cursor:default}
+.opt.correct{background:rgba(127,174,92,.18);border-color:var(--leaf);color:#d9ecc8}
+.opt.wrong{background:rgba(217,106,79,.15);border-color:var(--error);color:#f3c9be}
+.explain{
+  margin-top:14px;padding:14px;border-radius:10px;font-size:.85rem;
+  background:var(--cacao-900);border-left:3px solid var(--amber);color:var(--parchment-dim);
+}
+.explain b{color:var(--amber)}
+.next-btn{
+  margin-top:16px;width:100%;padding:.85rem;border:none;border-radius:10px;
+  background:linear-gradient(145deg,var(--amber),var(--amber-deep));
+  color:var(--cacao-900);font-weight:700;font-size:.95rem;cursor:pointer;font-family:inherit;
+}
+.next-btn:hover{filter:brightness(1.08)}
+.next-btn:focus-visible{outline:2px solid var(--parchment);outline-offset:2px}
+
+/* ===== Flashcards ===== */
+.flash{
+  perspective:1200px;cursor:pointer;min-height:230px;position:relative;
+  border:none;background:none;width:100%;font-family:inherit;
+}
+.flash-inner{
+  position:relative;width:100%;min-height:230px;
+  transition:transform .5s;transform-style:preserve-3d;
+}
+.flash.flipped .flash-inner{transform:rotateY(180deg)}
+.face{
+  position:absolute;inset:0;backface-visibility:hidden;
+  border-radius:var(--radius);padding:26px 22px;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;
+}
+.face.front{background:var(--cacao-800);border:1px solid var(--cacao-600)}
+.face.back{
+  background:linear-gradient(150deg,var(--cacao-700),var(--cacao-800));
+  border:1px solid var(--amber);transform:rotateY(180deg);
+}
+.face .label{font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--leaf);font-weight:600;margin-bottom:.8rem}
+.face .prompt{font-family:'Fraunces',serif;font-size:1.15rem;font-weight:700;color:var(--parchment);line-height:1.35}
+.face .value{font-family:'Fraunces',serif;font-size:2rem;font-weight:900;color:var(--amber);line-height:1.15}
+.face .detail{font-size:.8rem;color:var(--parchment-dim);margin-top:.7rem;line-height:1.5}
+.flash-controls{display:flex;gap:10px;margin-top:16px}
+.flash-controls button{
+  flex:1;padding:.75rem;border-radius:10px;font-family:inherit;font-weight:600;
+  font-size:.85rem;cursor:pointer;border:1px solid var(--cacao-600);
+  background:var(--cacao-800);color:var(--parchment);
+}
+.flash-controls .know{border-color:var(--leaf);color:var(--leaf)}
+.flash-controls .review{border-color:var(--error);color:var(--error)}
+.flash-controls button:hover{filter:brightness(1.15)}
+.tap-hint{text-align:center;font-size:.74rem;color:var(--parchment-dim);margin-top:10px}
+
+/* ===== Timer ronda rápida ===== */
+.timer-ring{
+  font-family:'Fraunces',serif;font-weight:900;font-size:1.5rem;
+  color:var(--amber);min-width:64px;text-align:center;
+  background:var(--cacao-800);border:2px solid var(--amber);border-radius:999px;
+  padding:.15rem .8rem;
+}
+.timer-ring.low{border-color:var(--error);color:var(--error)}
+
+/* ===== Resultados ===== */
+.result-card{
+  background:var(--cacao-800);border:1px solid var(--amber);border-radius:var(--radius);
+  padding:32px 24px;text-align:center;
+}
+.result-card .big{font-family:'Fraunces',serif;font-size:3rem;font-weight:900;color:var(--amber);line-height:1}
+.result-card .verdict{font-family:'Fraunces',serif;font-size:1.25rem;font-weight:700;margin:.8rem 0 .4rem}
+.result-card p{font-size:.87rem;color:var(--parchment-dim)}
+.result-actions{display:grid;gap:10px;margin-top:20px}
+.result-actions button{
+  padding:.8rem;border-radius:10px;font-family:inherit;font-weight:700;font-size:.9rem;cursor:pointer;border:none;
+}
+.result-actions .primary{background:linear-gradient(145deg,var(--amber),var(--amber-deep));color:var(--cacao-900)}
+.result-actions .secondary{background:var(--cacao-700);color:var(--parchment);border:1px solid var(--cacao-600)}
+
+footer{text-align:center;margin-top:44px;font-size:.72rem;color:var(--parchment-dim);opacity:.7}
+footer b{color:var(--amber)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Simulacro de sustentación · UNAC 2026</div>
+  <h1>Impacto de las exportaciones de <em>cacao</em></h1>
+  <div class="sub">en el crecimiento económico del Perú, 2016–2025 · Antara Vásquez Edde Enzo</div>
+  <div class="defense-clock"><span class="dot"></span><span id="clockLabel">Defensa: 20 minutos · Orden N° 8</span></div>
+</header>
+
+<!-- ============ MENÚ ============ -->
+<section id="menu">
+  <div class="section-label">La mesa del jurado — elige a quién enfrentar</div>
+  <div class="jury-row">
+    <button class="jury-btn" onclick="startQuiz('davila')">
+      <div class="avatar">D</div>
+      <div class="name">Dr. Dávila<br>Cajahuanca</div>
+      <div class="focus">Econometría</div>
+    </button>
+    <button class="jury-btn" onclick="startQuiz('quispe')">
+      <div class="avatar">Q</div>
+      <div class="name">Dr. Quispe<br>de la Torre</div>
+      <div class="focus">Metodología</div>
+    </button>
+    <button class="jury-btn" onclick="startQuiz('bazalar')">
+      <div class="avatar">B</div>
+      <div class="name">Dr. Bazalar<br>Paz</div>
+      <div class="focus">Hipótesis</div>
+    </button>
+  </div>
+
+  <div class="section-label">Modos de juego</div>
+  <div class="menu">
+    <button class="mode-card" onclick="startQuiz('all')">
+      <h2>Simulacro completo</h2>
+      <p>Todas las preguntas del banco, mezcladas, con explicación después de cada respuesta. Como el turno de preguntas real.</p>
+      <span class="tag" id="tagAll"></span>
+    </button>
+    <button class="mode-card" onclick="startFlash()">
+      <h2>Cifras clave</h2>
+      <p>Flashcards con los valores que debes recitar de memoria: F-Bounds, elasticidades, mínimos y máximos de las series.</p>
+      <span class="tag" id="tagFlash"></span>
+    </button>
+    <button class="mode-card" onclick="startRapid()">
+      <h2>Ronda rápida · 60 segundos</h2>
+      <p>Contrarreloj. Responde tantas como puedas antes de que el presidente del jurado diga «tiempo».</p>
+      <span class="tag">Presión real</span>
+    </button>
+  </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section id="game" class="hidden">
+  <div class="topbar">
+    <button class="back" onclick="goMenu()">← Menú</button>
+    <div class="timer-ring hidden" id="timer">60</div>
+    <div class="scorebox">
+      <span>Puntos <b id="score">0</b></span>
+      <span class="streak">Racha <b id="streak">0</b></span>
+    </div>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="pfill"></div></div>
+  <div class="qcard">
+    <div class="q-meta" id="qmeta"></div>
+    <div class="q-text" id="qtext"></div>
+    <div class="opts" id="opts"></div>
+    <div class="explain hidden" id="explain"></div>
+    <button class="next-btn hidden" id="nextBtn" onclick="nextQ()">Siguiente pregunta →</button>
+  </div>
+</section>
+
+<!-- ============ FLASHCARDS ============ -->
+<section id="flashSec" class="hidden">
+  <div class="topbar">
+    <button class="back" onclick="goMenu()">← Menú</button>
+    <div class="scorebox"><span id="flashCount"></span></div>
+  </div>
+  <button class="flash" id="flashCard" onclick="flipCard()" aria-label="Voltear tarjeta">
+    <div class="flash-inner" id="flashInner">
+      <div class="face front">
+        <div class="label" id="fLabel"></div>
+        <div class="prompt" id="fPrompt"></div>
+      </div>
+      <div class="face back">
+        <div class="value" id="fValue"></div>
+        <div class="detail" id="fDetail"></div>
+      </div>
+    </div>
+  </button>
+  <div class="tap-hint">Toca la tarjeta para voltearla</div>
+  <div class="flash-controls">
+    <button class="review" onclick="flashAnswer(false)">Repasar de nuevo</button>
+    <button class="know" onclick="flashAnswer(true)">La sé de memoria</button>
+  </div>
+</section>
+
+<!-- ============ RESULTADOS ============ -->
+<section id="resultSec" class="hidden">
+  <div class="result-card">
+    <div class="big" id="rScore"></div>
+    <div class="verdict" id="rVerdict"></div>
+    <p id="rDetail"></p>
+    <div class="result-actions">
+      <button class="primary" onclick="replay()">Jugar de nuevo</button>
+      <button class="secondary" onclick="goMenu()">Volver al menú</button>
+    </div>
+  </div>
+</section>
+
+<footer>Basado en el guion de sustentación · Modelo <b>ARDL(4,3,3,2)</b> · EViews 12 · Asesor: Mg. Pedro Alberto Jave Chávez</footer>
+</div>
+
+<script>
+/* ================= BANCO DE PREGUNTAS =================
+   cat: davila (econometría) · quispe (metodología) · bazalar (hipótesis y coherencia) */
+const BANK = [
+// ---- DÁVILA · ECONOMETRÍA ----
+{cat:'davila', q:'El F-Bounds Test de Pesaran arrojó F = 20.31. ¿Cuál es el valor crítico al 1% con el que se compara?',
+ opts:['3.77','5.61','9.42','12.04'], a:1,
+ ex:'<b>F = 20.31 > 5.61</b> (valor crítico I(1) al 1%). Se rechaza la hipótesis nula de no cointegración: existe relación de equilibrio de largo plazo entre el PBI y las tres dimensiones.'},
+{cat:'davila', q:'«El Durbin-Watson de 1.20 sugiere autocorrelación, ¿no le preocupa?» — ¿Cuál es la respuesta correcta?',
+ opts:['Sí, es una limitación del estudio','El DW no aplica en modelos con variable dependiente rezagada; el test correcto es Breusch-Godfrey, que no rechaza ausencia de autocorrelación','Se corrigió con errores estándar de Newey-West','El DW solo importa en modelos de corte transversal'], a:1,
+ ex:'Es la <b>trampa clásica</b>: en un ARDL el DW está sesgado por los rezagos de la dependiente. El test válido es <b>Breusch-Godfrey</b>, y este no rechaza la ausencia de autocorrelación.'},
+{cat:'davila', q:'¿Por qué se eligió ARDL y no un modelo VEC?',
+ opts:['Porque el VEC no permite variables en logaritmos','Porque el ARDL es más eficiente con N=40 y admite mezcla de órdenes I(0) e I(1)','Porque EViews 12 no estima modelos VEC','Porque el VEC exige más de tres variables'], a:1,
+ ex:'Dos razones: <b>eficiencia en muestras pequeñas</b> (40 observaciones trimestrales) y que el ARDL <b>no exige el mismo orden de integración</b> en todas las variables — el VEC requiere que todas sean I(1).'},
+{cat:'davila', q:'¿Cómo se seleccionaron los rezagos óptimos del modelo?',
+ opts:['Por criterio de Schwarz, llegando a ARDL(2,1,1,1)','Por prueba y error hasta maximizar el R²','Por criterio de Akaike, llegando a ARDL(4,3,3,2)','Por el criterio de Hannan-Quinn'], a:2,
+ ex:'El <b>criterio de información de Akaike (AIC)</b> seleccionó la especificación <b>ARDL(4,3,3,2)</b>: 4 rezagos del PBI, 3 del volumen, 3 del precio y 2 del tipo de cambio.'},
+{cat:'davila', q:'¿Qué indica el coeficiente de corrección de errores CointEq(−1) = −0.6192?',
+ opts:['Que el 61.92% del PBI depende del cacao','Que cada trimestre se corrige el 61.92% del desequilibrio respecto al equilibrio de largo plazo','Que el modelo tiene 61.92% de precisión predictiva','Que las exportaciones caen 0.62% ante un shock'], a:1,
+ ex:'Es la <b>velocidad de ajuste</b>: tras un shock, la economía corrige ~62% del desequilibrio cada trimestre. Es negativo, significativo y menor que 1 en valor absoluto — condiciones del mecanismo de corrección de errores.'},
+{cat:'davila', q:'¿Qué pruebas de estabilidad estructural se aplicaron al modelo?',
+ opts:['Test de Chow y test de Hansen','CUSUM y CUSUM cuadrado, ambos dentro de las bandas al 5%','Test RESET de Ramsey únicamente','Bootstrap de coeficientes'], a:1,
+ ex:'<b>CUSUM y CUSUM cuadrado</b>: ambas trayectorias se mantienen dentro de las bandas de confianza al 5%, por lo que los parámetros son estables durante todo el período.'},
+{cat:'davila', q:'¿Cuál es el R² ajustado del modelo y qué significa?',
+ opts:['0.9798 — el modelo predice el 98% de los shocks','0.6192 — ajuste moderado','0.9628 — el modelo explica más del 96% de la varianza del PBI','0.2148 — bajo pero significativo'], a:2,
+ ex:'<b>R² ajustado = 0.9628</b>: el modelo explica más del 96% de la varianza del PBI real. Usa siempre este valor, que es el confirmado en EViews y el que figura en la presentación.'},
+{cat:'davila', q:'¿Por qué todas las variables se transformaron a logaritmos?',
+ opts:['Para eliminar la autocorrelación','Para que los coeficientes se interpreten directamente como elasticidades','Porque EViews lo exige en modelos ARDL','Para suavizar la estacionalidad de las series'], a:1,
+ ex:'En un modelo <b>log-log</b>, los β se leen como <b>elasticidades</b>: un aumento de 1% en la variable independiente se asocia a un cambio de β% en el PBI.'},
+{cat:'davila', q:'Si preguntan por las pruebas de raíz unitaria, ¿cuál es la respuesta preparada?',
+ opts:['Solo se aplicó ADF y todas son I(1)','Se aplicaron ADF y Phillips-Perron; las variables son I(0) o I(1), ninguna I(2)','No se aplicaron porque el ARDL no las requiere','Todas las variables resultaron I(2)'], a:1,
+ ex:'Se aplicaron <b>ADF y Phillips-Perron</b>. La mezcla de I(0) e I(1) justifica el ARDL; lo crítico es que <b>ninguna serie es I(2)</b>, condición que invalidaría el Bounds Test.'},
+{cat:'davila', q:'¿Qué capturó la variable dummy incluida en el modelo?',
+ opts:['La estacionalidad de la cosecha de cacao','El cambio de gobierno de 2021','El shock estructural del COVID-19 en 2020Q2, con signo negativo y significativo','El boom de precios de 2024'], a:2,
+ ex:'La <b>dummy COVID (2020Q2)</b> resultó negativa y significativa (≈ −0.3384): captura el desplome del PBI a 96,022 millones sin contaminar las elasticidades de las exportaciones.'},
+// ---- QUISPE · METODOLOGÍA ----
+{cat:'quispe', q:'¿Cuál es el tipo, enfoque, diseño y nivel de la investigación?',
+ opts:['Aplicada, cuantitativa, experimental, correlacional','Básica, cuantitativa, no experimental longitudinal, explicativa','Básica, mixta, no experimental transversal, descriptiva','Aplicada, cualitativa, cuasi-experimental, exploratoria'], a:1,
+ ex:'<b>Básica</b> (genera conocimiento), <b>cuantitativa</b>, <b>no experimental longitudinal</b> (las variables no se manipulan y se observan en el tiempo) y de nivel <b>explicativo</b> (busca relaciones causales).'},
+{cat:'quispe', q:'¿Cuáles son las fuentes oficiales de cada serie de datos?',
+ opts:['BCRP para todo el conjunto de datos','MINCETUR, ADEX, Banco Mundial y FMI','BCRP (PBI y tipo de cambio), INEI (cuentas nacionales), SUNAT (volumen exportado) e ICCO (precio internacional)','SUNAT para todas las variables de comercio'], a:2,
+ ex:'<b>BCRP</b>: PBI y tipo de cambio · <b>INEI</b>: cuentas nacionales · <b>SUNAT</b>: volumen vía subpartida <b>1801.00.00.00</b> · <b>ICCO</b>: precio internacional del cacao.'},
+{cat:'quispe', q:'¿Por qué se trabajó con frecuencia trimestral?',
+ opts:['Porque los datos anuales no existen','Para captar dinámicas estacionales y contar con 40 observaciones','Porque el ICCO solo publica datos trimestrales','Para evitar el efecto del COVID-19'], a:1,
+ ex:'Frecuencia trimestral = <b>40 observaciones</b> (2016Q1–2025Q4), suficientes para el ARDL, y permite captar la <b>estacionalidad de la cosecha</b> (picos en Q2 y Q3).'},
+{cat:'quispe', q:'¿Con qué subpartida arancelaria se identificó el volumen exportado de cacao en SUNAT?',
+ opts:['1801.00.00.00 — cacao en grano','1806.10.00.00 — cacao en polvo','0901.11.00.00','2208.40.00.00'], a:0,
+ ex:'La subpartida <b>1801.00.00.00</b> corresponde a cacao en grano, entero o partido, crudo o tostado — la base del volumen exportado en SUNAT.'},
+{cat:'quispe', q:'¿En qué software se estimó el modelo y quiénes propusieron la metodología ARDL con Bounds Test?',
+ opts:['Stata 17; Engle y Granger (1987)','EViews 12; Pesaran, Shin y Smith (2001)','R Studio; Johansen (1991)','EViews 12; Dickey y Fuller (1979)'], a:1,
+ ex:'Estimación en <b>EViews 12</b>. La metodología ARDL con enfoque de límites (Bounds Test) fue propuesta por <b>Pesaran, Shin y Smith (2001)</b>.'},
+{cat:'quispe', q:'¿Cómo se justifica socialmente la investigación?',
+ opts:['El cacao es el principal producto de exportación del Perú','El cacao genera empleo rural en seis regiones y es alternativa lícita frente al cultivo de coca','Reduce la inflación importada','Mejora la balanza de pagos con Europa'], a:1,
+ ex:'Justificación social: el cacao genera <b>empleo rural en seis regiones</b> (San Martín, Junín, Ucayali, Cusco, Amazonas, entre otras) como <b>alternativa lícita frente a la coca</b>.'},
+{cat:'quispe', q:'En la matriz de operacionalización, ¿cómo se mide cada dimensión?',
+ opts:['Volumen en kilogramos, precio en soles, TC en índice real','Volumen en toneladas métricas, precio en USD por tonelada, TC en soles por dólar; PBI en unidades monetarias','Todo en índices base 2016 = 100','Volumen en contenedores, precio en euros, TC multilateral'], a:1,
+ ex:'<b>Volumen</b>: toneladas métricas · <b>Precio</b>: USD/TM (ICCO) · <b>Tipo de cambio</b>: soles por dólar (nominal) · <b>PBI</b>: unidades monetarias, serie real trimestral.'},
+{cat:'quispe', q:'Si preguntan por qué tipo de cambio nominal y no real, ¿qué respondes?',
+ opts:['Porque el TC real no existe para el Perú','Porque el modelo trabaja con la variable observada, tal como la enfrentan los exportadores','Porque el BCRP no publica el TC real','Porque el TC real es idéntico al nominal en el período'], a:1,
+ ex:'El modelo usa el <b>tipo de cambio nominal</b> porque es la <b>variable observada</b>: el precio que efectivamente enfrentan los agentes exportadores en sus operaciones.'},
+// ---- BAZALAR · HIPÓTESIS Y COHERENCIA ----
+{cat:'bazalar', q:'¿Cuál es la hipótesis general de la tesis?',
+ opts:['El PBI determina el volumen exportado de cacao','Las exportaciones de cacao impactan significativamente en el crecimiento económico del Perú durante 2016–2025','El precio internacional causa el tipo de cambio','El cacao es el principal motor del PBI agropecuario'], a:1,
+ ex:'HG: <b>las exportaciones de cacao impactan significativamente en el crecimiento económico del Perú, 2016–2025</b>. Se descompone en H1 (volumen), H2 (precio) y H3 (tipo de cambio).'},
+{cat:'bazalar', q:'¿Cuál fue el resultado del contraste de la hipótesis 2 (precio internacional)?',
+ opts:['Se rechaza en todos los horizontes','Se acepta plenamente en corto y largo plazo','Se acepta solo en el largo plazo: no significativo en CP, elasticidad de LP de 0.0862','Se acepta solo al 10% en el corto plazo'], a:2,
+ ex:'H2 se acepta <b>solo en el largo plazo</b>: elasticidad de <b>0.0862</b>. En el corto plazo no es significativo por la rigidez de los contratos forward — efecto diferido, consistente con <b>Deaton (1999)</b>.'},
+{cat:'bazalar', q:'¿Cuál es el coeficiente de corto plazo del volumen exportado y su significancia?',
+ opts:['0.0575, significativo al 10%','0.2148, altamente significativo (p < 0.01)','0.3482, no significativo','0.1374, significativo al 5%'], a:1,
+ ex:'<b>β1 = 0.2148 con p < 0.01</b>: el volumen es el <b>motor principal</b> del impacto de corto plazo — la dimensión de mayor incidencia directa sobre el PBI real.'},
+{cat:'bazalar', q:'¿Cuáles son las tres elasticidades de largo plazo del modelo?',
+ opts:['Volumen 0.2148 · Precio 0.3482 · TC 0.6192','Volumen 0.0575 · Precio 0.0862 · TC 0.1374','Volumen 0.9628 · Precio 0.0575 · TC 0.0862','Volumen 0.1374 · Precio 0.0575 · TC 0.0862'], a:1,
+ ex:'Elasticidades de LP: <b>0.0575 (volumen)</b>, <b>0.0862 (precio internacional)</b>, <b>0.1374 (tipo de cambio)</b>. Todas positivas — orden mnemotécnico: 5, 8, 13 (casi Fibonacci).'},
+{cat:'bazalar', q:'¿Con qué teoría se justifica teóricamente la investigación?',
+ opts:['Teoría de la paridad del poder de compra','Teoría del crecimiento liderado por las exportaciones (export-led growth) de Feder y Balassa','Modelo de Solow-Swan','Teoría de la dependencia'], a:1,
+ ex:'La base es la teoría del <b>crecimiento liderado por las exportaciones</b> de <b>Feder y Balassa</b>; el rol amortiguador del tipo de cambio se apoya en <b>Mundell y Fleming</b>.'},
+{cat:'bazalar', q:'¿Qué antecedente internacional aplicó un NARDL al cacao de Ghana (1970–2019)?',
+ opts:['Cueva y Torres (2022)','Abdul-Karim y Damba (2024)','Almerco Palomino et al. (2022)','Valverde Pérez y Torres (2021)'], a:1,
+ ex:'<b>Abdul-Karim y Damba (2024)</b>, Ghana: modelo NARDL 1970–2019, validaron la hipótesis del export-led growth con <b>cointegración asimétrica de largo plazo</b>.'},
+{cat:'bazalar', q:'¿Cuál es la contribución original de la tesis frente a los antecedentes?',
+ opts:['Ser la primera tesis peruana sobre cacao','Usar EViews 12 en lugar de Stata','Ningún antecedente integra las tres dimensiones (volumen, precio, TC) para el Perú en el período 2016–2025','Incluir una dummy COVID'], a:2,
+ ex:'La <b>brecha de conocimiento</b>: los estudios previos analizan dimensiones aisladas o períodos distintos; esta tesis <b>integra las tres dimensiones para Perú 2016–2025</b> con un solo modelo ARDL.'},
+{cat:'bazalar', q:'¿Qué antecedente nacional estudió el espárrago con ARDL y qué concluyó?',
+ opts:['Valverde y Torres (2021): el precio es la dimensión dominante','Almerco Palomino et al. (2022): el volumen es la dimensión de mayor impacto; +1 tonelada ≈ +0.5% PBI agropecuario','Cueva y Torres (2022): el TC no importa','Jave (2020): el espárrago no impacta el PBI'], a:1,
+ ex:'<b>Almerco Palomino et al. (2022)</b>, espárrago peruano con ARDL: el <b>volumen</b> es la dimensión de mayor impacto — coincide en magnitud y dirección con tu H1.'},
+{cat:'bazalar', q:'¿A quiénes va dirigida la primera recomendación de política y qué propone?',
+ opts:['Al BCRP: subir la tasa de referencia','A MINCETUR y MIDAGRI: formular una Política Nacional del Cacao 2026–2035 que articule las tres dimensiones','A PROMPERÚ: cerrar mercados asiáticos','Al MEF: subsidiar el precio interno del cacao'], a:1,
+ ex:'R1 → <b>MINCETUR y MIDAGRI</b>: <b>Política Nacional del Cacao 2026–2035</b> que articule volumen, precio y tipo de cambio, consolidando al cacao como producto estratégico.'},
+{cat:'bazalar', q:'Si preguntan por futuras líneas de investigación, ¿qué respondes?',
+ opts:['Repetir el mismo modelo con datos mensuales','Ampliar a un modelo NARDL para captar asimetrías y evaluar el impacto regional','Cambiar a un enfoque cualitativo','Estudiar el café en lugar del cacao'], a:1,
+ ex:'Respuesta preparada: <b>ampliar el modelo a NARDL</b> para captar asimetrías (como Abdul-Karim y Damba) y <b>evaluar el impacto regional</b> del cacao.'},
+{cat:'bazalar', q:'¿Por qué el precio internacional no es significativo en el corto plazo?',
+ opts:['Por errores de medición del ICCO','Por la rigidez de los contratos forward y el desfase entre precio spot y precio efectivo de exportación','Porque el precio es constante en el período','Por multicolinealidad con el volumen'], a:1,
+ ex:'Los exportadores venden con <b>contratos forward</b>: el precio spot tarda en trasladarse al precio efectivo. Por eso el efecto es <b>diferido</b> y aparece recién en el largo plazo.'},
+];
+
+/* ================= FLASHCARDS: CIFRAS CLAVE ================= */
+const FLASH = [
+{l:'Cointegración', p:'F-Bounds Test de Pesaran', v:'F = 20.31', d:'Muy por encima del valor crítico al 1% (5.61). Confirma cointegración de largo plazo.'},
+{l:'Corto plazo', p:'Coeficiente del volumen exportado (Δln VOL)', v:'β1 = 0.2148', d:'Altamente significativo, p < 0.01. El volumen es el motor principal.'},
+{l:'Bondad de ajuste', p:'R² ajustado del modelo', v:'0.9628', d:'El modelo explica más del 96% de la varianza del PBI real.'},
+{l:'Velocidad de ajuste', p:'Coeficiente de corrección de errores CointEq(−1)', v:'−0.6192', d:'Cada trimestre se corrige ~62% del desequilibrio hacia el equilibrio de largo plazo.'},
+{l:'Largo plazo', p:'Elasticidad del volumen', v:'0.0575', d:'+1% de volumen exportado ≈ +0.0575% del PBI en el largo plazo.'},
+{l:'Largo plazo', p:'Elasticidad del precio internacional', v:'0.0862', d:'Efecto diferido: no significativo en CP, positivo en LP vía términos de intercambio.'},
+{l:'Largo plazo', p:'Elasticidad del tipo de cambio', v:'0.1374', d:'Significativo al 10%. Rol amortiguador (Mundell–Fleming).'},
+{l:'Shock estructural', p:'Coeficiente de la dummy COVID (2020Q2)', v:'−0.3384', d:'Negativa y significativa: captura el desplome pandémico del PBI.'},
+{l:'PBI real', p:'Valor medio trimestral del PBI (2016–2025)', v:'S/ 136,518 millones', d:'Mínimo: 96,022 (2020Q2, COVID) · Máximo: 160,445 (2025Q4).'},
+{l:'PBI real', p:'Crecimiento acumulado del PBI en el período', v:'35.7%', d:'Trayectoria creciente con caída pronunciada en 2020Q2 y recuperación sostenida.'},
+{l:'Volumen', p:'Media trimestral del volumen exportado', v:'24,579 TM', d:'Mínimo: 12,321 TM (2016Q1) · Máximo: 42,717 TM (2024Q3).'},
+{l:'Volumen', p:'Crecimiento acumulado del volumen exportado', v:'+172%', d:'Aceleración marcada desde 2022. Picos estacionales en Q2 y Q3 (cosecha).'},
+{l:'Precio', p:'Mínimo histórico del precio internacional', v:'US$ 1,981 /TM', d:'2017Q2, por sobreoferta global.'},
+{l:'Precio', p:'Máximo del precio internacional en el período', v:'US$ 9,527 /TM', d:'2025Q1. Boom por déficit en África Occidental, El Niño y el virus CSSVD en Ghana.'},
+{l:'Tipo de cambio', p:'Máximo del tipo de cambio y su causa', v:'S/ 4.04', d:'2021Q3, por incertidumbre política. Cierre 2025: 3.39. Desv. estándar: solo 0.24.'},
+{l:'Los 6 valores de la noche anterior', p:'Precio récord · valor exportado · volumen anual', v:'11,722 USD/TM · 1,188 millones · 160 mil TM', d:'Más: F = 20.31 · β1 = 0.2148 · R² = 0.9628. Los seis del checklist final del guion.'},
+{l:'Especificación', p:'Rezagos óptimos del modelo y criterio de selección', v:'ARDL(4,3,3,2)', d:'Seleccionados por criterio de Akaike (AIC). Estimado en EViews 12.'},
+{l:'Muestra', p:'Número de observaciones y frecuencia', v:'40 trimestres', d:'2016Q1 – 2025Q4. Trimestral para captar estacionalidad y tener N suficiente.'},
+];
+
+/* ================= LÓGICA ================= */
+const CATNAME = {davila:'Dr. Dávila · Econometría', quispe:'Dr. Quispe · Metodología', bazalar:'Dr. Bazalar · Hipótesis', all:'Simulacro completo'};
+let deck=[], idx=0, score=0, streak=0, mode='quiz', rapid=false, timerId=null, timeLeft=60, lastCat='all';
+let flashDeck=[], flashIdx=0, flashKnown=0;
+
+const $=id=>document.getElementById(id);
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+function show(sec){['menu','game','flashSec','resultSec'].forEach(s=>$(s).classList.add('hidden'));$(sec).classList.remove('hidden')}
+function goMenu(){clearInterval(timerId);show('menu')}
+
+$('tagAll').textContent = BANK.length + ' preguntas';
+$('tagFlash').textContent = FLASH.length + ' tarjetas';
+
+function startQuiz(cat){
+  lastCat=cat; mode='quiz'; rapid=false;
+  deck = shuffle(cat==='all' ? BANK : BANK.filter(q=>q.cat===cat));
+  idx=0; score=0; streak=0;
+  $('timer').classList.add('hidden');
+  show('game'); renderQ();
+}
+function startRapid(){
+  lastCat='all'; mode='quiz'; rapid=true;
+  deck = shuffle(BANK); idx=0; score=0; streak=0; timeLeft=60;
+  $('timer').classList.remove('hidden'); $('timer').classList.remove('low'); $('timer').textContent=timeLeft;
+  clearInterval(timerId);
+  timerId=setInterval(()=>{
+    timeLeft--; $('timer').textContent=timeLeft;
+    if(timeLeft<=10)$('timer').classList.add('low');
+    if(timeLeft<=0){clearInterval(timerId);endGame()}
+  },1000);
+  show('game'); renderQ();
+}
+function renderQ(){
+  if(idx>=deck.length){endGame();return}
+  const q=deck[idx];
+  $('qmeta').textContent = CATNAME[q.cat] + ' · Pregunta ' + (idx+1) + (rapid?'':' de '+deck.length);
+  $('qtext').textContent = q.q;
+  $('explain').classList.add('hidden');
+  $('nextBtn').classList.add('hidden');
+  $('pfill').style.width = rapid ? (timeLeft/60*100)+'%' : (idx/deck.length*100)+'%';
+  const opts = q.opts.map((t,i)=>({t,i}));
+  const order = shuffle(opts);
+  $('opts').innerHTML='';
+  order.forEach(o=>{
+    const b=document.createElement('button');
+    b.className='opt'; b.textContent=o.t;
+    b.onclick=()=>answer(o.i,b);
+    $('opts').appendChild(b);
+  });
+  $('score').textContent=score; $('streak').textContent=streak;
+}
+function answer(i,btn){
+  const q=deck[idx];
+  const buttons=[...$('opts').children];
+  buttons.forEach(b=>b.disabled=true);
+  if(i===q.a){
+    btn.classList.add('correct');
+    streak++; score += rapid ? 1 : (10 + Math.min(streak,5)*2);
+  }else{
+    btn.classList.add('wrong');
+    buttons.find(b=>b.textContent===q.opts[q.a]).classList.add('correct');
+    streak=0;
+  }
+  $('score').textContent=score; $('streak').textContent=streak;
+  if(rapid){
+    idx++; setTimeout(renderQ, 650);
+  }else{
+    $('explain').innerHTML=q.ex;
+    $('explain').classList.remove('hidden');
+    $('nextBtn').classList.remove('hidden');
+    $('nextBtn').textContent = idx+1>=deck.length ? 'Ver resultado →' : 'Siguiente pregunta →';
+    $('nextBtn').focus();
+  }
+}
+function nextQ(){idx++;renderQ()}
+function endGame(){
+  clearInterval(timerId);
+  const total = rapid ? score : deck.length;
+  let verdict, detail;
+  if(rapid){
+    $('rScore').textContent = score;
+    verdict = score>=15 ? '¡Aprobación por unanimidad!' : score>=9 ? 'El jurado asiente' : 'El presidente pide más ensayo';
+    detail = 'Respuestas correctas en 60 segundos. Repite hasta superar tu marca — en la sala, la velocidad da seguridad.';
+  }else{
+    const correct = Math.round(score/12); // aprox: solo para no confundir, mostramos puntos
+    $('rScore').textContent = score + ' pts';
+    const ratio = score / (deck.length*12);
+    verdict = ratio>=0.8 ? '¡Aprobación por unanimidad!' : ratio>=0.5 ? 'Aprobado con observaciones' : 'A repasar el guion';
+    detail = 'Puntaje sobre '+deck.length+' preguntas (bonus por racha). Revisa las explicaciones de las que fallaste: son las respuestas textuales del guion.';
+  }
+  $('rVerdict').textContent=verdict;
+  $('rDetail').textContent=detail;
+  show('resultSec');
+}
+function replay(){
+  if(mode==='flash'){startFlash()}
+  else if(rapid){startRapid()}
+  else{startQuiz(lastCat)}
+}
+
+/* ---- Flashcards ---- */
+function startFlash(){
+  mode='flash';
+  flashDeck=shuffle(FLASH); flashIdx=0; flashKnown=0;
+  show('flashSec'); renderFlash();
+}
+function renderFlash(){
+  if(flashIdx>=flashDeck.length){
+    $('rScore').textContent = flashKnown + ' / ' + flashDeck.length;
+    $('rVerdict').textContent = flashKnown===flashDeck.length ? 'Cifras dominadas' : 'Casi listo';
+    $('rDetail').textContent = flashKnown===flashDeck.length
+      ? 'Todas las cifras de memoria. Ahora enúncialas en voz alta como en la sala: número + interpretación.'
+      : 'Marca «Repasar» las que dudes y vuelve a barajar hasta que salgan automáticas.';
+    show('resultSec'); return;
+  }
+  const c=flashDeck[flashIdx];
+  $('flashCard').classList.remove('flipped');
+  $('fLabel').textContent=c.l;
+  $('fPrompt').textContent=c.p;
+  $('fValue').textContent=c.v;
+  $('fDetail').textContent=c.d;
+  $('flashCount').textContent='Tarjeta '+(flashIdx+1)+' de '+flashDeck.length+' · Sabidas: '+flashKnown;
+}
+function flipCard(){$('flashCard').classList.toggle('flipped')}
+function flashAnswer(known){
+  if(known){flashKnown++}else{flashDeck.push(flashDeck[flashIdx])}
+  flashIdx++; renderFlash();
+}
+
+/* Teclado: 1-4 para opciones, espacio para voltear */
+document.addEventListener('keydown',e=>{
+  if(!$('game').classList.contains('hidden') && ['1','2','3','4'].includes(e.key)){
+    const b=$('opts').children[+e.key-1];
+    if(b && !b.disabled) b.click();
+  }
+  if(!$('flashSec').classList.contains('hidden') && e.key===' '){e.preventDefault();flipCard()}
+});
+</script>
+</body>
+</html>
